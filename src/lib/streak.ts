@@ -36,6 +36,14 @@ export function daysLeft(goal: Goal, todayISO: string): number {
   return diffDays(todayISO, endDate(goal)) + 1;
 }
 
+export function daysRemaining(
+  goal: Goal,
+  todayISO: string,
+  doneToday: boolean,
+): number {
+  return daysLeft(goal, todayISO) - (doneToday ? 1 : 0);
+}
+
 export function isGoalDone(
   goal: Goal,
   checkinDates: Set<string>,
@@ -50,4 +58,23 @@ export function isGoalExpired(
   todayISO: string,
 ): boolean {
   return todayISO > endDate(goal) && !checkinDates.has(endDate(goal));
+}
+
+export function longestStreak(checkinDates: Set<string>): number {
+  let best = 0;
+  for (const date of checkinDates) {
+    if (checkinDates.has(addDays(date, -1))) {
+      continue;
+    }
+    let length = 0;
+    let cursor = date;
+    while (checkinDates.has(cursor)) {
+      length += 1;
+      cursor = addDays(cursor, 1);
+    }
+    if (length > best) {
+      best = length;
+    }
+  }
+  return best;
 }

@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goal Detail Mockup — Streakly</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Inter, sans-serif;
+    background: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 24px 0;
+    flex-wrap: wrap;
+  }
+  .phone {
+    width: 390px;
+    background: #ffffff;
+    border-radius: 40px;
+    padding: 44px 24px 32px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.18);
+    border: 8px solid #101213;
+    position: relative;
+    overflow: hidden;
+  }
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:26px; }
+  .back { font-size:22px; color:#101213; cursor:pointer; line-height:1; }
+  .screen-title { font-size:16px; font-weight:700; color:#101213; }
+  .spacer { width:22px; }
+
+  .days-left { font-size:13px; color:#8a8f94; margin-bottom:6px; }
+  .title { font-size:28px; font-weight:800; color:#101213; line-height:1.15; margin-bottom:26px; }
+
+  .grid { display:grid; grid-template-columns:repeat(10, 1fr); gap:8px; margin-bottom:28px; }
+  .c { aspect-ratio:1; border-radius:50%; border:1.5px solid #c9cccf; }
+  .c.filled { background:#101213; border-color:#101213; }
+  .c.star { border:1.5px solid #101213; display:flex; align-items:center; justify-content:center; font-size:11px; color:#101213; background:#fff; }
+
+  .meta { margin-bottom:24px; }
+  .meta-row { display:flex; justify-content:space-between; padding:9px 0; border-top:1px solid #f0f0f0; }
+  .meta-row:last-child { border-bottom:1px solid #f0f0f0; }
+  .meta-label { font-size:13px; color:#8a8f94; }
+  .meta-value { font-size:13px; font-weight:700; color:#101213; }
+
+  .callout {
+    font-size:13px; color:#55595e; font-style:italic; text-align:center;
+    background:#f1f1f1; border-radius:20px; padding:14px 18px; margin-bottom:24px; line-height:1.5;
+  }
+
+  .btn { display:block; width:100%; border:none; border-radius:999px; padding:17px; font-size:16px; font-weight:700; cursor:pointer; }
+  .btn.restart { background:#101213; color:#fff; }
+  .destroy { display:block; width:100%; background:transparent; border:none; color:#c0392b; font-size:14px; font-weight:700; text-align:center; padding:16px 0 4px; cursor:pointer; }
+
+  /* Confirm modal overlay (demo) */
+  .phone.modal-demo { pointer-events:none; }
+  .overlay {
+    position:absolute; inset:0; background:rgba(16,18,19,.45);
+    display:flex; align-items:flex-end; justify-content:center;
+    padding:0 20px 24px;
+  }
+  .modal {
+    background:#fff; border-radius:24px; padding:24px 20px 18px; width:100%;
+  }
+  .modal-title { font-size:17px; font-weight:800; color:#101213; margin-bottom:8px; text-align:center; }
+  .modal-body { font-size:13px; color:#55595e; text-align:center; margin-bottom:20px; line-height:1.5; }
+  .modal-btns { display:flex; gap:10px; }
+  .mbtn { flex:1; border-radius:999px; padding:14px; font-size:14px; font-weight:700; cursor:pointer; border:none; }
+  .mbtn.cancel { background:#f1f1f1; color:#101213; }
+  .mbtn.confirm { background:#101213; color:#fff; }
+</style>
+</head>
+<body>
+  <!-- Goal Detail -->
+  <div class="phone">
+    <div class="topbar">
+      <div class="back">←</div>
+      <div class="screen-title">Your Goal</div>
+      <div class="spacer"></div>
+    </div>
+
+    <div class="days-left">34 days left</div>
+    <div class="title">I will STOP smoking</div>
+
+    <div class="grid">
+      <div class="c filled"></div><div class="c filled"></div><div class="c filled"></div><div class="c filled"></div>
+      <div class="c filled"></div><div class="c filled"></div><div class="c filled"></div><div class="c filled"></div>
+      <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="c"></div><div class="c star">★</div>
+    </div>
+
+    <div class="meta">
+      <div class="meta-row"><span class="meta-label">Started on</span><span class="meta-value">Jun 4</span></div>
+      <div class="meta-row"><span class="meta-label">Ending on</span><span class="meta-value">Jul 4</span></div>
+      <div class="meta-row"><span class="meta-label">Restarted</span><span class="meta-value">1×</span></div>
+    </div>
+
+    <div class="callout">"Broken the streak? It's okay — start over from RIGHT NOW."</div>
+
+    <button class="btn restart">↻ Restart</button>
+    <button class="destroy">Archive</button>
+  </div>
+
+  <!-- Goal Detail + Restart confirm modal (flow demo) -->
+  <div class="phone modal-demo">
+    <div class="topbar">
+      <div class="back">←</div>
+      <div class="screen-title">Your Goal</div>
+      <div class="spacer"></div>
+    </div>
+
+    <div class="days-left">34 days left</div>
+    <div class="title">I will STOP smoking</div>
+
+    <div class="grid">
+      <div class="c filled"></div><div class="c filled"></div><div class="c filled"></div><div class="c filled"></div>
+      <div class="c filled"></div><div class="c filled"></div><div class="c filled"></div><div class="c filled"></div>
+      <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="c"></div><div class="c star">★</div>
+    </div>
+
+    <div class="meta">
+      <div class="meta-row"><span class="meta-label">Started on</span><span class="meta-value">Jun 4</span></div>
+      <div class="meta-row"><span class="meta-label">Ending on</span><span class="meta-value">Jul 4</span></div>
+      <div class="meta-row"><span class="meta-label">Restarted</span><span class="meta-value">1×</span></div>
+    </div>
+
+    <div class="callout">"Broken the streak? It's okay — start over from RIGHT NOW."</div>
+
+    <button class="btn restart">↻ Restart</button>
+    <button class="destroy">Archive</button>
+
+    <div class="overlay">
+      <div class="modal">
+        <div class="modal-title">Restart this goal?</div>
+        <div class="modal-body">Current progress will be archived and a fresh 30-day goal starts today. Your history stays saved.</div>
+        <div class="modal-btns">
+          <button class="mbtn cancel">Cancel</button>
+          <button class="mbtn confirm">Restart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

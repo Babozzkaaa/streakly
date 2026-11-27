@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSQLiteContext } from 'expo-sqlite';
-import { checkInToday, getCheckinDates } from '../db';
+import { getCheckinDates, getLineageCheckinDates, recordCheckin } from '../db';
+import type { CheckinKind } from '../../../shared/types';
 
 export function useCheckins() {
   const db = useSQLiteContext();
   const [datesByGoal, setDatesByGoal] = useState<Record<number, string[]>>({});
+  const [slipsByGoal, setSlipsByGoal] = useState<Record<number, string[]>>({});
   const [loading, setLoading] = useState(true);
 
   const loadDates = useCallback(
@@ -17,15 +19,20 @@ export function useCheckins() {
   );
 
   const loadAllDates = useCallback(async () => {
-    const rows = await db.getAllAsync<{ goal_id: number; date: string }>(
-      `SELECT goal_id, date FROM checkins ORDER BY date ASC`,
-    );
-    const entries: Record<number, string[]> = {};
+    const rows = await db.getAllAsync<{
+      goal_id: number;
+      date: string;
+      kind: CheckinKind;
+    }>(`SELECT goal_id, date, kind FROM checkins ORDER BY date ASC`);
+    const clean: Record<number, string[]> = {};
+    const slips: Record<number, string[]> = {};
     for (const row of rows) {
-      (entries[row.goal_id] ??= []).push(row.date);
+      const bucket = row.kind === 'slip' ? slips : clean;
+      (bucket[row.goal_id] ??= []).push(row.date);
     }
-    setDatesByGoal(entries);
-    return entries;
+    setDatesByGoal(clean);
+    setSlipsByGoal(slips);
+    return clean;
   }, [db]);
 
   useEffect(() => {
@@ -42,12 +49,11 @@ export function useCheckins() {
   }, [loadAllDates]);
 
   const checkIn = useCallback(
-    async (goalId: number, todayISO: string) => {
-      await checkInToday(db, goalId, todayISO);
-      const dates = await getCheckinDates(db, goalId);
-      setDatesByGoal((current) => ({ ...current, [goalId]: dates }));
+    async (goalId: number, todayISO: string, kind: CheckinKind = 'clean') => {
+      await recordCheckin(db, goalId, todayISO, kind);
+      await loadAllDates();
     },
-    [db],
+    [db, loadAllDates],
   );
 
   const getDates = useCallback(
@@ -57,5 +63,27 @@ export function useCheckins() {
     [datesByGoal],
   );
 
-  return { loading, checkIn, loadDates, loadAllDates, getDates };
+  const getSlips = useCallback(
+    (goalId: number): string[] => {
+      return slipsByGoal[goalId] ?? [];
+    },
+    [slipsByGoal],
+  );
+
+  const loadLineageDates = useCallback(
+    async (goalId: number) => {
+      return getLineageCheckinDates(db, goalId);
+    },
+    [db],
+  );
+
+  return {
+    loading,
+    checkIn,
+    loadDates,
+    loadAllDates,
+    getDates,
+    getSlips,
+    loadLineageDates,
+  };
 }

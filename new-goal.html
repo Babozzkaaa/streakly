@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Goal Mockup — Streakly</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Inter, sans-serif;
+    background: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    padding: 24px 0;
+  }
+  .phone {
+    width: 390px;
+    background: #ffffff;
+    border-radius: 40px;
+    padding: 44px 24px 28px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.18);
+    border: 8px solid #101213;
+  }
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; }
+  .back { font-size:22px; color:#101213; cursor:pointer; line-height:1; }
+  .brand { font-size:12px; font-weight:700; letter-spacing:.14em; color:#101213; text-transform:uppercase; }
+  .label { font-size:12px; font-weight:700; letter-spacing:.1em; color:#101213; text-transform:uppercase; margin-bottom:10px; }
+  .input {
+    width:100%; border:1.5px solid #e5e5e5; border-radius:20px;
+    padding:16px 18px; font-size:15px; color:#101213; margin-bottom:24px;
+  }
+  .input::placeholder { color:#c9cccf; }
+  .input:focus { outline:none; border-color:#101213; }
+  .hint { font-size:12px; color:#8a8f94; margin-top:-18px; margin-bottom:24px; }
+  .chips { display:flex; gap:10px; margin-bottom:14px; }
+  .chip {
+    flex:1; text-align:center; border:1.5px solid #e5e5e5; border-radius:999px;
+    padding:13px 0; font-size:14px; font-weight:600; color:#101213; cursor:pointer; background:#fff;
+  }
+  .chip.sel { background:#101213; color:#fff; border-color:#101213; }
+  .custom-row { display:flex; align-items:center; gap:10px; margin-bottom:28px; }
+  .custom-input {
+    flex:1; border:1.5px solid #101213; border-radius:20px;
+    padding:14px 16px; font-size:15px; font-weight:700; color:#101213;
+  }
+  .custom-input:focus { outline:none; }
+  .custom-unit { font-size:13px; color:#8a8f94; }
+  .btn { display:block; width:100%; background:#101213; color:#fff; border:none; border-radius:999px; padding:17px; font-size:16px; font-weight:700; cursor:pointer; }
+  .note { font-size:12px; color:#8a8f94; text-align:center; margin-top:10px; }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="topbar">
+      <div class="back">←</div>
+      <div class="brand">New Goal</div>
+      <div style="width:22px"></div>
+    </div>
+
+    <div class="label">What do you want to stop?</div>
+    <input class="input" type="text" placeholder="e.g. I will STOP smoking" value="I will STOP smoking">
+    <div class="hint">Starts today. Check in every day to keep the chain alive.</div>
+
+    <div class="label">Duration</div>
+    <div class="chips">
+      <div class="chip">1 week</div>
+      <div class="chip sel">30</div>
+      <div class="chip">60</div>
+      <div class="chip">90</div>
+    </div>
+    <div class="custom-row">
+      <input class="custom-input" type="number" placeholder="Custom" value="40">
+      <div class="custom-unit">days</div>
+    </div>
+
+    <button class="btn">Start Goal</button>
+    <div class="note">30-day goal · ends Sep 5</div>
+  </div>
+</body>
+</html>

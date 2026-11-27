@@ -12,9 +12,12 @@ export interface Goal {
   created_at: string;
 }
 
+export type CheckinKind = 'clean' | 'slip';
+
 export interface Checkin {
   id: number;
   goal_id: number;
   date: string;
+  kind: CheckinKind;
   created_at: string;
 }

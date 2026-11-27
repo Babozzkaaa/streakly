@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Modal,
   Pressable,
@@ -6,7 +6,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { colors } from '../theme';
+import { Colors, useColors } from '../theme';
 import Button from './Button';
 
 interface ConfirmModalProps {
@@ -15,6 +15,7 @@ interface ConfirmModalProps {
   body: string;
   confirmLabel: string;
   busy?: boolean;
+  destructive?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -25,9 +26,12 @@ export default function ConfirmModal({
   body,
   confirmLabel,
   busy = false,
+  destructive = false,
   onCancel,
   onConfirm,
 }: ConfirmModalProps) {
+  const c = useColors();
+  const styles = useMemo(() => makeStyles(c), [c]);
   return (
     <Modal
       visible={visible}
@@ -52,7 +56,7 @@ export default function ConfirmModal({
               title={confirmLabel}
               onPress={onConfirm}
               disabled={busy}
-              style={styles.confirmButton}
+              style={[styles.confirmButton, destructive && styles.destructiveButton]}
             />
           </View>
         </Pressable>
@@ -61,50 +65,54 @@ export default function ConfirmModal({
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(16,18,19,0.45)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 32,
-  },
-  handle: {
-    alignSelf: 'center',
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.border,
-    marginBottom: 16,
-  },
-  title: {
-    color: colors.ink,
-    fontSize: 17,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  body: {
-    color: colors.muted,
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 20,
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  cancelButton: {
-    flex: 1,
-    backgroundColor: colors.chipBg,
-    borderWidth: 0,
-  },
-  confirmButton: {
-    flex: 1,
-  },
-});
+const makeStyles = (c: Colors) =>
+  StyleSheet.create({
+    overlay: {
+      flex: 1,
+      backgroundColor: 'rgba(16,18,19,0.45)',
+      justifyContent: 'flex-end',
+    },
+    sheet: {
+      backgroundColor: c.surface,
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      paddingBottom: 32,
+    },
+    handle: {
+      alignSelf: 'center',
+      width: 36,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: c.border,
+      marginBottom: 16,
+    },
+    title: {
+      color: c.ink,
+      fontSize: 17,
+      fontWeight: '700',
+      marginBottom: 8,
+    },
+    body: {
+      color: c.muted,
+      fontSize: 14,
+      lineHeight: 20,
+      marginBottom: 20,
+    },
+    actions: {
+      flexDirection: 'row',
+      gap: 10,
+    },
+    cancelButton: {
+      flex: 1,
+      backgroundColor: c.chipBg,
+      borderWidth: 0,
+    },
+    confirmButton: {
+      flex: 1,
+    },
+    destructiveButton: {
+      backgroundColor: c.destructive,
+    },
+  });

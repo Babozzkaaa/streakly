@@ -5,10 +5,13 @@ import {
   applyAutoStatus,
   archiveGoal,
   createGoal,
+  deleteGoalPermanently,
   getActiveGoals,
   getArchivedGoals,
   getGoal,
+  renameGoal,
   restartGoal,
+  restoreGoal,
 } from '../db';
 
 export function useGoals() {
@@ -85,6 +88,30 @@ export function useGoals() {
     [db, loadGoals],
   );
 
+  const restore = useCallback(
+    async (id: number) => {
+      await restoreGoal(db, id);
+      await loadGoals();
+    },
+    [db, loadGoals],
+  );
+
+  const remove = useCallback(
+    async (id: number) => {
+      await deleteGoalPermanently(db, id);
+      await loadGoals();
+    },
+    [db, loadGoals],
+  );
+
+  const rename = useCallback(
+    async (id: number, title: string) => {
+      await renameGoal(db, id, title);
+      await loadGoals();
+    },
+    [db, loadGoals],
+  );
+
   return {
     goals,
     archived,
@@ -96,5 +123,8 @@ export function useGoals() {
     archive,
     restart,
     autoStatus,
+    restore,
+    remove,
+    rename,
   };
 }

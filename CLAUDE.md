@@ -17,9 +17,9 @@ Personal habit-breaker / goal tracker. Offline-first, single-user, runs on Andro
 - **No commented code** — hard rule, any language, any file.
 - No `new Date()` in components — always `useToday()`.
 - No derived-value math in components — always `lib/`.
-- No hard DELETE on goals/checkins — archive instead.
+- No hard DELETE on goals/checkins — archive instead. Exception: the Archived tab's explicit "Delete" action permanently deletes a goal and its check-ins by owner request; nowhere else deletes.
 - No editing `duration_days` after a goal is created.
-- Feature folders import only `lib/` + `shared/`, never other features (except `home` orchestrating `goals`/`checkins`).
+- Feature folders import only `lib/` + `shared/`, never other features (except `home` orchestrating `goals`/`checkins`/`reminders`/`backup`).
 - All UI copy in English.
 
 ## Testing
@@ -29,7 +29,7 @@ Personal habit-breaker / goal tracker. Offline-first, single-user, runs on Andro
 
 ## Gotchas
 
-- SQLite schema changes require a DB reinstall during dev (no migration tooling yet).
+- SQLite schema changes go in `MIGRATIONS` in `shared/db.ts` — append a new entry, never edit an existing one.
 - `UNIQUE(goal_id, date)` means a duplicate check-in is a silent no-op — use `INSERT OR IGNORE`.
 - Dates are `YYYY-MM-DD` local; timestamps ISO — never mix.
 

@@ -152,6 +152,35 @@ export async function restartGoal(
   return newGoal;
 }
 
+export async function restoreGoal(db: SQLiteDatabase, id: number): Promise<void> {
+  await db.runAsync(
+    `UPDATE goals SET status = 'active', archived_at = NULL WHERE id = ?`,
+    id,
+  );
+}
+
+export async function deleteGoalPermanently(
+  db: SQLiteDatabase,
+  id: number,
+): Promise<void> {
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    await txn.runAsync(
+      `UPDATE goals SET replaces_goal_id = NULL WHERE replaces_goal_id = ?`,
+      id,
+    );
+    await txn.runAsync(`DELETE FROM checkins WHERE goal_id = ?`, id);
+    await txn.runAsync(`DELETE FROM goals WHERE id = ?`, id);
+  });
+}
+
+export async function renameGoal(
+  db: SQLiteDatabase,
+  id: number,
+  title: string,
+): Promise<void> {
+  await db.runAsync(`UPDATE goals SET title = ? WHERE id = ?`, title, id);
+}
+
 export async function applyAutoStatus(
   db: SQLiteDatabase,
   todayISO: string,

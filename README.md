@@ -81,6 +81,14 @@ checkins(id, goal_id, date, created_at)   -- UNIQUE(goal_id, date)
 
 There is no migration tooling. **Changing the schema means reinstalling the app** on the phone so the DB is recreated.
 
+## Backup
+
+The share button on Home exports the raw SQLite file. Keep it somewhere safe —
+it is the only copy of your history.
+
+To restore, copy the file back to the app's `SQLite/streakly.db` with the app
+closed. There is no in-app restore.
+
 ## Testing
 
 `lib/` is pure and gets Jest unit tests co-located as `<name>.test.ts` — the streak edge cases are the part most likely to be subtly wrong. Screens and the DB layer are verified by hand in Expo Go.

@@ -2,9 +2,11 @@ import {
   addDays,
   calcStreak,
   daysLeft,
+  daysRemaining,
   endDate,
   isGoalDone,
   isGoalExpired,
+  longestStreak,
 } from './streak';
 import type { Goal } from '../shared/types';
 
@@ -127,5 +129,70 @@ describe('date helpers', () => {
     expect(addDays('2026-08-31', 1)).toBe('2026-09-01');
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+});
+
+describe('longestStreak', () => {
+  it('is 0 for no checkins', () => {
+    expect(longestStreak(set([]))).toBe(0);
+  });
+
+  it('is 1 for a single checkin', () => {
+    expect(longestStreak(set(['2026-08-06']))).toBe(1);
+  });
+
+  it('returns the longest run, not the most recent', () => {
+    const dates = set([
+      '2026-08-01',
+      '2026-08-02',
+      '2026-08-03',
+      '2026-08-04',
+      '2026-08-10',
+      '2026-08-11',
+    ]);
+    expect(longestStreak(dates)).toBe(4);
+  });
+
+  it('counts a run that crosses a month boundary', () => {
+    const dates = set(['2026-08-30', '2026-08-31', '2026-09-01']);
+    expect(longestStreak(dates)).toBe(3);
+  });
+
+  it('is unaffected by insertion order', () => {
+    const dates = set(['2026-08-03', '2026-08-01', '2026-08-02']);
+    expect(longestStreak(dates)).toBe(3);
+  });
+});
+
+describe('slip semantics', () => {
+  it('breaks the current streak but preserves the earlier best', () => {
+    const clean = set([
+      '2026-08-01',
+      '2026-08-02',
+      '2026-08-03',
+      '2026-08-05',
+      '2026-08-06',
+    ]);
+    expect(calcStreak(clean, '2026-08-06')).toBe(2);
+    expect(longestStreak(clean)).toBe(3);
+  });
+
+  it('a slip today leaves yesterday-anchored streak intact', () => {
+    const clean = set(['2026-08-04', '2026-08-05']);
+    expect(calcStreak(clean, '2026-08-06')).toBe(2);
+  });
+});
+
+describe('daysRemaining', () => {
+  const goal = makeGoal({ started_at: '2026-08-01', duration_days: 40 });
+
+  it('drops by one once today is checked in', () => {
+    expect(daysRemaining(goal, '2026-08-01', false)).toBe(40);
+    expect(daysRemaining(goal, '2026-08-01', true)).toBe(39);
+  });
+
+  it('reaches zero when the final day is checked in', () => {
+    expect(daysRemaining(goal, '2026-09-09', false)).toBe(1);
+    expect(daysRemaining(goal, '2026-09-09', true)).toBe(0);
   });
 });

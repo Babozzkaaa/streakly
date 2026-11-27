@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '../theme';
+import { Colors, useColors } from '../theme';
 
 interface StatCardProps {
   label: string;
@@ -8,6 +8,8 @@ interface StatCardProps {
 }
 
 export default function StatCard({ label, value }: StatCardProps) {
+  const c = useColors();
+  const styles = useMemo(() => makeStyles(c), [c]);
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{label}</Text>
@@ -16,21 +18,22 @@ export default function StatCard({ label, value }: StatCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-  },
-  label: {
-    color: colors.gray,
-    fontSize: 13,
-    fontWeight: '400',
-  },
-  value: {
-    color: colors.ink,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-});
+const makeStyles = (c: Colors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: 12,
+    },
+    label: {
+      color: c.gray,
+      fontSize: 13,
+      fontWeight: '400',
+    },
+    value: {
+      color: c.ink,
+      fontSize: 13,
+      fontWeight: '600',
+    },
+  });

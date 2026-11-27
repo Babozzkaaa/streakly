@@ -10,10 +10,11 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { colors, radius } from '../../../shared/theme';
+import { Colors, radius, useColors } from '../../../shared/theme';
 import { useToday } from '../../../shared/hooks/useToday';
 import { useGoals } from '../hooks/useGoals';
 import { addDays } from '../../../lib/streak';
+import { validateTitle } from '../../../lib/validateTitle';
 import { formatDayLabel } from '../../../lib/formatDay';
 import type { RootStackParamList } from '../../../navigation/RootNavigator';
 import AppBar from '../../../shared/ui/AppBar';
@@ -31,6 +32,8 @@ const PRESETS: { label: string; days: number }[] = [
 export default function NewGoalScreen({ navigation }: Props) {
   const today = useToday();
   const { create } = useGoals();
+  const c = useColors();
+  const styles = useMemo(() => makeStyles(c), [c]);
   const [title, setTitle] = useState('');
   const [selectedPreset, setSelectedPreset] = useState<number | null>(1);
   const [customText, setCustomText] = useState('');
@@ -65,8 +68,9 @@ export default function NewGoalScreen({ navigation }: Props) {
       return;
     }
     const trimmedTitle = title.trim();
-    if (trimmedTitle === '') {
-      setTitleError('Give your goal a title.');
+    const titleValidationError = validateTitle(title);
+    if (titleValidationError !== '') {
+      setTitleError(titleValidationError);
       return;
     }
     if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365) {
@@ -123,7 +127,7 @@ export default function NewGoalScreen({ navigation }: Props) {
           value={title}
           onChangeText={handleTitleChange}
           placeholder="e.g. I will STOP smoking"
-          placeholderTextColor={colors.placeholder}
+          placeholderTextColor={c.placeholder}
           autoCapitalize="sentences"
         />
         {titleError !== '' ? <Text style={styles.error}>{titleError}</Text> : null}
@@ -160,7 +164,7 @@ export default function NewGoalScreen({ navigation }: Props) {
             value={customText}
             onChangeText={handleCustomChange}
             placeholder="Custom"
-            placeholderTextColor={colors.placeholder}
+            placeholderTextColor={c.placeholder}
             keyboardType="number-pad"
             inputMode="numeric"
           />
@@ -185,100 +189,101 @@ export default function NewGoalScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg,
-  },
-  content: {
-    paddingHorizontal: 20,
-    paddingBottom: 48,
-  },
-  label: {
-    color: colors.gray,
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.4,
-    marginBottom: 8,
-    marginTop: 16,
-  },
-  input: {
-    backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.card,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 15,
-    color: colors.ink,
-  },
-  inputError: {
-    borderColor: colors.destructive,
-  },
-  error: {
-    color: colors.destructive,
-    fontSize: 13,
-    marginTop: 8,
-  },
-  hint: {
-    color: colors.gray,
-    fontSize: 13,
-    marginTop: 8,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  chip: {
-    minHeight: 44,
-    paddingHorizontal: 20,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chipSelected: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
-  },
-  chipLabel: {
-    color: colors.ink,
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  chipLabelSelected: {
-    color: colors.white,
-  },
-  customRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  customInput: {
-    flex: 1,
-    backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.card,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 15,
-    color: colors.ink,
-  },
-  unit: {
-    color: colors.ink,
-    fontSize: 15,
-    marginLeft: 12,
-  },
-  note: {
-    color: colors.muted,
-    fontSize: 14,
-    marginTop: 16,
-  },
-  submit: {
-    marginTop: 32,
-  },
-});
+const makeStyles = (c: Colors) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: c.bg,
+    },
+    content: {
+      paddingHorizontal: 20,
+      paddingBottom: 48,
+    },
+    label: {
+      color: c.gray,
+      fontSize: 12,
+      fontWeight: '700',
+      letterSpacing: 1.4,
+      marginBottom: 8,
+      marginTop: 16,
+    },
+    input: {
+      backgroundColor: c.surface,
+      borderWidth: 1.5,
+      borderColor: c.border,
+      borderRadius: radius.card,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+      fontSize: 15,
+      color: c.ink,
+    },
+    inputError: {
+      borderColor: c.destructive,
+    },
+    error: {
+      color: c.destructive,
+      fontSize: 13,
+      marginTop: 8,
+    },
+    hint: {
+      color: c.gray,
+      fontSize: 13,
+      marginTop: 8,
+    },
+    chipRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
+    },
+    chip: {
+      minHeight: 44,
+      paddingHorizontal: 20,
+      borderRadius: radius.pill,
+      borderWidth: 1.5,
+      borderColor: c.border,
+      backgroundColor: c.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    chipSelected: {
+      backgroundColor: c.ink,
+      borderColor: c.ink,
+    },
+    chipLabel: {
+      color: c.ink,
+      fontSize: 15,
+      fontWeight: '600',
+    },
+    chipLabelSelected: {
+      color: c.onInk,
+    },
+    customRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 12,
+    },
+    customInput: {
+      flex: 1,
+      backgroundColor: c.surface,
+      borderWidth: 1.5,
+      borderColor: c.border,
+      borderRadius: radius.card,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+      fontSize: 15,
+      color: c.ink,
+    },
+    unit: {
+      color: c.ink,
+      fontSize: 15,
+      marginLeft: 12,
+    },
+    note: {
+      color: c.muted,
+      fontSize: 14,
+      marginTop: 16,
+    },
+    submit: {
+      marginTop: 32,
+    },
+  });

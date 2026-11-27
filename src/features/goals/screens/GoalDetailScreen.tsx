@@ -9,12 +9,12 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { colors, radius } from '../../../shared/theme';
+import { Colors, radius, useColors } from '../../../shared/theme';
 import type { Goal } from '../../../shared/types';
 import { useToday } from '../../../shared/hooks/useToday';
 import { useGoals } from '../hooks/useGoals';
 import { useCheckins } from '../../checkins/hooks/useCheckins';
-import { addDays, calcStreak, daysLeft, endDate } from '../../../lib/streak';
+import { addDays, calcStreak, daysRemaining, endDate, longestStreak } from '../../../lib/streak';
 import { formatDayLabel } from '../../../lib/formatDay';
 import type { RootStackParamList } from '../../../navigation/RootNavigator';
 import AppBar from '../../../shared/ui/AppBar';
@@ -22,6 +22,7 @@ import Pill from '../../../shared/ui/Pill';
 import StatCard from '../../../shared/ui/StatCard';
 import ConfirmModal from '../../../shared/ui/ConfirmModal';
 import Button from '../../../shared/ui/Button';
+import RenameModal from '../components/RenameModal';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GoalDetail'>;
 
@@ -29,9 +30,25 @@ const GAP = 7;
 const CELL = 20;
 const CONTENT_PADDING = 20;
 
-function Circle({ filled, isStar }: { filled: boolean; isStar: boolean }) {
+function Circle({
+  filled,
+  slipped,
+  isStar,
+  styles,
+}: {
+  filled: boolean;
+  slipped: boolean;
+  isStar: boolean;
+  styles: ReturnType<typeof makeStyles>;
+}) {
   return (
-    <View style={[styles.circle, filled && styles.circleFilled]}>
+    <View
+      style={[
+        styles.circle,
+        filled && styles.circleFilled,
+        slipped && styles.circleSlipped,
+      ]}
+    >
       {isStar ? (
         <Text style={[styles.star, filled && styles.starFilled]}>★</Text>
       ) : null}
@@ -44,14 +61,19 @@ const CircleItem = React.memo(Circle);
 export default function GoalDetailScreen({ route, navigation }: Props) {
   const { goalId, readOnly } = route.params;
   const today = useToday();
-  const { fetchOne, archive, restart } = useGoals();
-  const { getDates } = useCheckins();
+  const { fetchOne, archive, restart, rename } = useGoals();
+  const { getDates, getSlips, loadLineageDates } = useCheckins();
+  const c = useColors();
+  const styles = useMemo(() => makeStyles(c), [c]);
   const [goal, setGoal] = useState<Goal | null>(null);
+  const [lineageDates, setLineageDates] = useState<string[]>([]);
   const [restartVisible, setRestartVisible] = useState(false);
   const [restarting, setRestarting] = useState(false);
   const [archiveVisible, setArchiveVisible] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [renameVisible, setRenameVisible] = useState(false);
+  const [renaming, setRenaming] = useState(false);
 
   React.useEffect(() => {
     let mounted = true;
@@ -70,6 +92,19 @@ export default function GoalDetailScreen({ route, navigation }: Props) {
     };
   }, [goalId, fetchOne]);
 
+  React.useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const dates = await loadLineageDates(goalId);
+      if (mounted) {
+        setLineageDates(dates);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [goalId, loadLineageDates]);
+
   const checkinDates = useMemo(
     () => getDates(goalId),
     [getDates, goalId],
@@ -77,12 +112,16 @@ export default function GoalDetailScreen({ route, navigation }: Props) {
 
   const filledSet = useMemo(() => new Set(checkinDates), [checkinDates]);
 
+  const slipDates = useMemo(() => getSlips(goalId), [getSlips, goalId]);
+
+  const slipSet = useMemo(() => new Set(slipDates), [slipDates]);
+
   const daysLeftValue = useMemo(() => {
     if (goal === null) {
       return 0;
     }
-    return daysLeft(goal, today);
-  }, [goal, today]);
+    return daysRemaining(goal, today, filledSet.has(today));
+  }, [goal, today, filledSet]);
 
   const gridCells = useMemo(() => {
     if (goal === null) {
@@ -94,6 +133,11 @@ export default function GoalDetailScreen({ route, navigation }: Props) {
   const streak = useMemo(
     () => calcStreak(filledSet, today),
     [filledSet, today],
+  );
+
+  const best = useMemo(
+    () => longestStreak(new Set(lineageDates)),
+    [lineageDates],
   );
 
   const handleRestartConfirm = async () => {
@@ -122,6 +166,20 @@ export default function GoalDetailScreen({ route, navigation }: Props) {
     }
   };
 
+  const handleRenameConfirm = async (title: string) => {
+    if (renaming) {
+      return;
+    }
+    setRenaming(true);
+    try {
+      await rename(goalId, title);
+      setGoal((current) => (current === null ? current : { ...current, title }));
+      setRenameVisible(false);
+    } finally {
+      setRenaming(false);
+    }
+  };
+
   if (notFound) {
     return (
       <View style={styles.screen}>
@@ -144,7 +202,7 @@ export default function GoalDetailScreen({ route, navigation }: Props) {
       <View style={styles.screen}>
         <AppBar title="Your Goal" onBack={() => navigation.goBack()} />
         <View style={styles.centered}>
-          <ActivityIndicator color={colors.ink} />
+          <ActivityIndicator color={c.ink} />
         </View>
       </View>
     );
@@ -168,22 +226,38 @@ export default function GoalDetailScreen({ route, navigation }: Props) {
       >
         <View style={styles.metaHeader}>
           <Pill label={daysLabel} />
-          {streak > 0 ? (
-            <Text style={styles.streak}>
-              {streak} day{streak === 1 ? '' : 's'} streak
-            </Text>
-          ) : null}
+          <Text style={styles.streak}>
+            {streak} day{streak === 1 ? '' : 's'} · best {best}
+          </Text>
         </View>
-        <Text style={styles.title}>{goal.title}</Text>
+        {!readOnly ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Rename goal"
+            onPress={() => setRenameVisible(true)}
+            hitSlop={6}
+            style={({ pressed }) => [styles.titleRow, pressed && styles.pressed]}
+          >
+            <Text style={styles.title}>{goal.title}</Text>
+            <Ionicons name="pencil-outline" size={18} color={c.gray} />
+          </Pressable>
+        ) : (
+          <Text style={styles.title}>{goal.title}</Text>
+        )}
 
         <View style={styles.grid}>
-          {gridCells.map((index) => (
-            <CircleItem
-              key={index}
-              filled={filledSet.has(addDays(goal.started_at, index))}
-              isStar={index === goal.duration_days - 1}
-            />
-          ))}
+          {gridCells.map((index) => {
+            const day = addDays(goal.started_at, index);
+            return (
+              <CircleItem
+                key={index}
+                filled={filledSet.has(day)}
+                slipped={slipSet.has(day)}
+                isStar={index === goal.duration_days - 1}
+                styles={styles}
+              />
+            );
+          })}
         </View>
 
         <View style={styles.metaCard}>
@@ -196,7 +270,8 @@ export default function GoalDetailScreen({ route, navigation }: Props) {
 
         <View style={styles.callout}>
           <Text style={styles.calloutText}>
-            Broken the streak? It’s okay — start over from RIGHT NOW.
+            A slip is not a reset — mark it and keep going. Restart only if you
+            want a clean slate.
           </Text>
         </View>
 
@@ -221,7 +296,7 @@ export default function GoalDetailScreen({ route, navigation }: Props) {
               <Ionicons
                 name="archive-outline"
                 size={17}
-                color={colors.destructive}
+                color={c.destructive}
               />
               <Text style={styles.archiveText}>Archive</Text>
             </Pressable>
@@ -248,120 +323,139 @@ export default function GoalDetailScreen({ route, navigation }: Props) {
         onCancel={() => setArchiveVisible(false)}
         onConfirm={handleArchiveConfirm}
       />
+
+      <RenameModal
+        visible={renameVisible}
+        initialTitle={goal.title}
+        busy={renaming}
+        onCancel={() => setRenameVisible(false)}
+        onConfirm={handleRenameConfirm}
+      />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg,
-  },
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-  },
-  notFoundText: {
-    color: colors.ink,
-    fontSize: 15,
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  backButton: {
-    alignSelf: 'stretch',
-  },
-  content: {
-    paddingHorizontal: CONTENT_PADDING,
-    paddingBottom: 48,
-  },
-  metaHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 8,
-  },
-  streak: {
-    color: colors.ink,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  title: {
-    color: colors.ink,
-    fontSize: 28,
-    fontWeight: '800',
-    lineHeight: 32,
-    marginTop: 12,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: GAP,
-    marginTop: 20,
-  },
-  circle: {
-    width: CELL,
-    height: CELL,
-    borderRadius: CELL / 2,
-    borderWidth: 1.5,
-    borderColor: colors.placeholder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  circleFilled: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
-  },
-  star: {
-    color: colors.placeholder,
-    fontSize: 12,
-    lineHeight: 14,
-  },
-  starFilled: {
-    color: colors.white,
-  },
-  metaCard: {
-    backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.card,
-    paddingHorizontal: 16,
-    marginTop: 20,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-  },
-  callout: {
-    backgroundColor: colors.chipBg,
-    borderRadius: radius.card,
-    padding: 16,
-    marginTop: 16,
-  },
-  calloutText: {
-    color: colors.muted,
-    fontSize: 14,
-    fontStyle: 'italic',
-    lineHeight: 20,
-  },
-  footer: {
-    marginTop: 24,
-  },
-  archiveLink: {
-    minHeight: 44,
-    flexDirection: 'row',
-    gap: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-  },
-  archiveText: {
-    color: colors.destructive,
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  pressed: {
-    opacity: 0.6,
-  },
-});
+const makeStyles = (c: Colors) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: c.bg,
+    },
+    centered: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 24,
+    },
+    notFoundText: {
+      color: c.ink,
+      fontSize: 15,
+      marginBottom: 20,
+      textAlign: 'center',
+    },
+    backButton: {
+      alignSelf: 'stretch',
+    },
+    content: {
+      paddingHorizontal: CONTENT_PADDING,
+      paddingBottom: 48,
+    },
+    metaHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: 8,
+    },
+    streak: {
+      color: c.ink,
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      alignSelf: 'flex-start',
+    },
+    title: {
+      color: c.ink,
+      fontSize: 28,
+      fontWeight: '800',
+      lineHeight: 32,
+      marginTop: 12,
+    },
+    grid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: GAP,
+      marginTop: 20,
+    },
+    circle: {
+      width: CELL,
+      height: CELL,
+      borderRadius: CELL / 2,
+      borderWidth: 1.5,
+      borderColor: c.placeholder,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    circleFilled: {
+      backgroundColor: c.ink,
+      borderColor: c.ink,
+    },
+    circleSlipped: {
+      backgroundColor: c.slip,
+      borderColor: c.slip,
+    },
+    star: {
+      color: c.placeholder,
+      fontSize: 12,
+      lineHeight: 14,
+    },
+    starFilled: {
+      color: c.onInk,
+    },
+    metaCard: {
+      backgroundColor: c.surface,
+      borderWidth: 1.5,
+      borderColor: c.border,
+      borderRadius: radius.card,
+      paddingHorizontal: 16,
+      marginTop: 20,
+    },
+    divider: {
+      height: 1,
+      backgroundColor: c.border,
+    },
+    callout: {
+      backgroundColor: c.chipBg,
+      borderRadius: radius.card,
+      padding: 16,
+      marginTop: 16,
+    },
+    calloutText: {
+      color: c.muted,
+      fontSize: 14,
+      fontStyle: 'italic',
+      lineHeight: 20,
+    },
+    footer: {
+      marginTop: 24,
+    },
+    archiveLink: {
+      minHeight: 44,
+      flexDirection: 'row',
+      gap: 6,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 8,
+    },
+    archiveText: {
+      color: c.destructive,
+      fontSize: 15,
+      fontWeight: '600',
+    },
+    pressed: {
+      opacity: 0.6,
+    },
+  });

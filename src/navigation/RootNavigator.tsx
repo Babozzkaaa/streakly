@@ -1,5 +1,6 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useColors } from '../shared/theme';
 import HomeScreen from '../features/home/HomeScreen';
 import NewGoalScreen from '../features/goals/screens/NewGoalScreen';
 import GoalDetailScreen from '../features/goals/screens/GoalDetailScreen';
@@ -15,12 +16,13 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator() {
+  const c = useColors();
   return (
     <Stack.Navigator
       initialRouteName="Home"
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: '#FFFFFF' },
+        contentStyle: { backgroundColor: c.bg },
       }}
     >
       <Stack.Screen name="Home" component={HomeScreen} />

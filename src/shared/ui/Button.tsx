@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -7,7 +7,7 @@ import {
   StyleProp,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius } from '../theme';
+import { Colors, radius, useColors } from '../theme';
 
 interface ButtonProps {
   title: string;
@@ -26,6 +26,8 @@ export default function Button({
   disabled = false,
   style,
 }: ButtonProps) {
+  const c = useColors();
+  const styles = useMemo(() => makeStyles(c), [c]);
   return (
     <Pressable
       accessibilityRole="button"
@@ -44,7 +46,7 @@ export default function Button({
         <Ionicons
           name={icon}
           size={18}
-          color={variant === 'primary' ? colors.white : colors.ink}
+          color={variant === 'primary' ? c.onInk : c.ink}
           style={styles.icon}
         />
       ) : null}
@@ -55,39 +57,40 @@ export default function Button({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    minHeight: 48,
-    paddingHorizontal: 24,
-    borderRadius: radius.pill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  icon: {
-    marginRight: 8,
-  },
-  primary: {
-    backgroundColor: colors.ink,
-  },
-  secondary: {
-    backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
-  },
-  disabled: {
-    opacity: 0.4,
-  },
-  pressed: {
-    opacity: 0.85,
-  },
-  label: {
-    color: colors.ink,
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.2,
-  },
-  labelPrimary: {
-    color: colors.white,
-  },
-});
+const makeStyles = (c: Colors) =>
+  StyleSheet.create({
+    base: {
+      minHeight: 48,
+      paddingHorizontal: 24,
+      borderRadius: radius.pill,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    icon: {
+      marginRight: 8,
+    },
+    primary: {
+      backgroundColor: c.ink,
+    },
+    secondary: {
+      backgroundColor: c.surface,
+      borderWidth: 1.5,
+      borderColor: c.ink,
+    },
+    disabled: {
+      opacity: 0.4,
+    },
+    pressed: {
+      opacity: 0.85,
+    },
+    label: {
+      color: c.ink,
+      fontSize: 16,
+      fontWeight: '700',
+      letterSpacing: 0.2,
+    },
+    labelPrimary: {
+      color: c.onInk,
+    },
+  });

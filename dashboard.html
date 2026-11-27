@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homepage Mockup — Concept A</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Inter, sans-serif;
+    background: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    padding: 24px 0;
+  }
+  .phone {
+    width: 390px;
+    background: #ffffff;
+    border-radius: 40px;
+    padding: 44px 24px 28px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.18);
+    border: 8px solid #101213;
+  }
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; }
+  .brand { font-size:12px; font-weight:700; letter-spacing:.14em; color:#101213; text-transform:uppercase; }
+  .date { font-size:13px; color:#8a8f94; }
+  .hero { text-align:center; padding: 8px 0 24px; }
+  .day-label { font-size:13px; color:#8a8f94; margin-bottom:6px; }
+  .day-num { font-size:64px; font-weight:800; color:#101213; line-height:1; }
+  .day-num span { font-size:24px; font-weight:600; color:#101213; }
+  .motiv { font-size:14px; color:#55595e; margin-top:10px; font-style:italic; }
+  .checkin {
+    display:block; width:100%; margin: 22px 0 30px;
+    background:#101213; color:#fff; border:none; border-radius:999px;
+    padding:17px; font-size:16px; font-weight:700; cursor:pointer;
+  }
+  .section-title { font-size:12px; font-weight:700; letter-spacing:.1em; color:#101213; text-transform:uppercase; margin-bottom:14px; }
+  .goal {
+    border:1.5px solid #e5e5e5; border-radius:20px; padding:16px 18px; margin-bottom:14px;
+  }
+  .goal-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .goal-title { font-size:15px; font-weight:700; color:#101213; }
+  .goal-left { font-size:12px; font-weight:600; color:#101213; background:#f1f1f1; border-radius:999px; padding:3px 10px; }
+  .goal-sub { font-size:12px; color:#8a8f94; margin-bottom:12px; }
+  .circles { display:flex; gap:6px; }
+  .c { width:14px; height:14px; border-radius:50%; border:1.5px solid #c9cccf; }
+  .c.filled { background:#101213; border-color:#101213; }
+  .c.star { border:1.5px solid #c9cccf; display:flex; align-items:center; justify-content:center; font-size:9px; }
+  .newgoal {
+    display:block; width:100%; margin-top:10px;
+    background:#fff; color:#101213; border:1.5px solid #101213; border-radius:999px;
+    padding:15px; font-size:15px; font-weight:700; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="topbar">
+      <div class="brand">Streakly</div>
+      <div class="date">Wed, Aug 6</div>
+    </div>
+
+    <div class="hero">
+      <div class="day-label">TODAY'S CHECK-IN</div>
+      <div class="day-num">12<span> days</span></div>
+      <div class="motiv">"You're on a roll. Don't break the chain."</div>
+    </div>
+
+    <button class="checkin">✓ I did it today</button>
+
+    <div class="section-title">Active goals</div>
+
+    <div class="goal">
+      <div class="goal-top">
+        <div class="goal-title">I will STOP smoking</div>
+        <div class="goal-left">22 days left</div>
+      </div>
+      <div class="goal-sub">Started Jun 4 · Restarted 1×</div>
+      <div class="circles">
+        <div class="c filled"></div><div class="c filled"></div><div class="c filled"></div><div class="c filled"></div><div class="c filled"></div><div class="c filled"></div><div class="c filled"></div><div class="c filled"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      </div>
+    </div>
+
+    <div class="goal">
+      <div class="goal-top">
+        <div class="goal-title">I will STOP scrolling after 11pm</div>
+        <div class="goal-left">5 days left</div>
+      </div>
+      <div class="goal-sub">Started Jun 4</div>
+      <div class="circles">
+        <div class="c filled"></div><div class="c filled"></div><div class="c filled"></div><div class="c filled"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      </div>
+    </div>
+
+    <button class="newgoal">+ New Goal</button>
+  </div>
+</body>
+</html>

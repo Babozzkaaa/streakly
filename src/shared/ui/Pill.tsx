@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View, ViewStyle, StyleProp } from 'react-native';
-import { colors, radius } from '../theme';
+import { Colors, radius, useColors } from '../theme';
 
 interface PillProps {
   label: string;
@@ -8,6 +8,8 @@ interface PillProps {
 }
 
 export default function Pill({ label, style }: PillProps) {
+  const c = useColors();
+  const styles = useMemo(() => makeStyles(c), [c]);
   return (
     <View style={[styles.pill, style]}>
       <Text style={styles.label}>{label}</Text>
@@ -15,18 +17,19 @@ export default function Pill({ label, style }: PillProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  pill: {
-    backgroundColor: colors.chipBg,
-    borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    alignSelf: 'flex-start',
-  },
-  label: {
-    color: colors.ink,
-    fontSize: 12,
-    fontWeight: '600',
-    letterSpacing: 0.1,
-  },
-});
+const makeStyles = (c: Colors) =>
+  StyleSheet.create({
+    pill: {
+      backgroundColor: c.chipBg,
+      borderRadius: radius.pill,
+      paddingHorizontal: 10,
+      paddingVertical: 3,
+      alignSelf: 'flex-start',
+    },
+    label: {
+      color: c.ink,
+      fontSize: 12,
+      fontWeight: '600',
+      letterSpacing: 0.1,
+    },
+  });
