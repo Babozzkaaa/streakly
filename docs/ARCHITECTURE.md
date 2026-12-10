@@ -1,5 +1,13 @@
 # Streakly — Architecture
 
+## Version 2
+
+`App.tsx` opens the SQLite provider, and `RootNavigator` mounts one `useTracker` instance. The navigator passes its typed state and actions to the tab host and secondary screens. The hook serializes mutations and updates the live date on foreground and local-day changes. Feature screens keep form drafts and filters local. Backup validation and trend calculations live in `src/lib`.
+
+The active feature folders cover Home, Habits, Tasks, Insights, Archive, Settings and Notifications. Shared controls and colors live in `src/shared`. See the [V2 plan](V2-IMPLEMENTATION.md) and [schema](SCHEMA.md) for implementation and migration details.
+
+## Version 1 reference
+
 ## Directory tree
 
 ```

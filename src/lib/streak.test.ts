@@ -129,3 +129,8 @@ describe('date helpers', () => {
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
   });
 });
+
+test('addDays keeps consecutive calendar dates through daylight-saving changes', () => {
+  expect(addDays('2026-03-08', 1)).toBe('2026-03-09');
+  expect(addDays('2026-11-01', 1)).toBe('2026-11-02');
+});

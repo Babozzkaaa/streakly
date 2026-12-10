@@ -1,5 +1,13 @@
 # Streakly — Database Schema
 
+## Version 2
+
+`tracker_state` has a single row with `id = 1` and a validated, versioned JSON payload. The payload holds ordered habits and goals, date-keyed logs, tasks, archive status, notification preferences and the inbox. A write updates the full payload in a SQLite transaction. Import and demo reset replace it after confirmation.
+
+`tracker_migrations` records the V1 import. Migration copies active and archived goals into V2 and preserves their IDs, durations and check-in history. The V1 tables also retain original restart lineage. A restart or restore of the V2 data uses the saved V2 payload.
+
+## Version 1 tables
+
 Source of truth: PRD §7. SQLite via expo-sqlite. Date format `YYYY-MM-DD` (local), timestamps ISO.
 
 ## Entities

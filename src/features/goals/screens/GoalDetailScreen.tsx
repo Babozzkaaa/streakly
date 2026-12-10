@@ -16,14 +16,13 @@ import { useGoals } from '../hooks/useGoals';
 import { useCheckins } from '../../checkins/hooks/useCheckins';
 import { addDays, calcStreak, daysLeft, endDate } from '../../../lib/streak';
 import { formatDayLabel } from '../../../lib/formatDay';
-import type { RootStackParamList } from '../../../navigation/RootNavigator';
 import AppBar from '../../../shared/ui/AppBar';
 import Pill from '../../../shared/ui/Pill';
 import StatCard from '../../../shared/ui/StatCard';
 import ConfirmModal from '../../../shared/ui/ConfirmModal';
 import Button from '../../../shared/ui/Button';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'GoalDetail'>;
+type Props = NativeStackScreenProps<{ GoalDetail: { goalId: number; readOnly?: boolean } }, 'GoalDetail'>;
 
 const GAP = 7;
 const CELL = 20;
@@ -204,7 +203,7 @@ export default function GoalDetailScreen({ route, navigation }: Props) {
           <View style={styles.footer}>
             <Button
               title="Restart"
-              icon="refresh"
+              icon="refresh-cw"
               onPress={() => setRestartVisible(true)}
               disabled={restarting}
             />

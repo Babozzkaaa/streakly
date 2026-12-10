@@ -15,11 +15,10 @@ import { useToday } from '../../../shared/hooks/useToday';
 import { useGoals } from '../hooks/useGoals';
 import { addDays } from '../../../lib/streak';
 import { formatDayLabel } from '../../../lib/formatDay';
-import type { RootStackParamList } from '../../../navigation/RootNavigator';
 import AppBar from '../../../shared/ui/AppBar';
 import Button from '../../../shared/ui/Button';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'NewGoal'>;
+type Props = NativeStackScreenProps<{ NewGoal: undefined }, 'NewGoal'>;
 
 const PRESETS: { label: string; days: number }[] = [
   { label: '1 week', days: 7 },
